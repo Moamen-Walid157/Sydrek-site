@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
+import { ArrowUpRight, Lock } from "lucide-react";
 import { projects } from "@/lib/content";
 import { SectionHeading } from "@/components/section-heading";
 import { ease } from "@/lib/utils";
@@ -69,10 +71,12 @@ export function Showcase() {
         <SectionHeading
           index="07 · Work"
           title="A sample of our projects."
+          accent="our projects."
           text="Five builds, desktop and phone. The reel moves on its own. Hover to hold it, or pick one."
         />
 
         <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,280px)_minmax(0,1fr)] lg:gap-10">
+          <div className="flex flex-col gap-4">
           <div ref={listRef} className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0" role="tablist" aria-label="Projects">
             {projects.map((item, itemIndex) => {
               const active = itemIndex === index;
@@ -84,15 +88,25 @@ export function Showcase() {
                   aria-selected={active}
                   onClick={() => setIndex(itemIndex)}
                   className={`relative min-w-[210px] overflow-hidden rounded-2xl border px-4 py-3.5 text-left transition-colors lg:min-w-0 ${
-                    active ? "border-transparent bg-[#070b1a] text-[#e6f0ff]" : "border-line bg-transparent text-foreground"
+                    active ? "border-transparent text-[#e6f0ff]" : "border-line bg-transparent text-muted hover:text-fg"
                   }`}
                 >
-                  <span className="flex items-baseline justify-between gap-3">
+                  {active && (
+                    <motion.span
+                      layoutId="work-active"
+                      transition={{ duration: 0.5, ease }}
+                      className="absolute inset-0 rounded-2xl bg-[#070b1a] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]"
+                    >
+                      <span className="absolute inset-y-3 left-0 w-[3px] rounded-full" style={{ background: item.glow, boxShadow: `0 0 14px ${item.glow}` }} />
+                      <span className="absolute -top-10 -left-10 size-28 rounded-full opacity-30 blur-2xl" style={{ background: item.glow }} />
+                    </motion.span>
+                  )}
+                  <span className="relative flex items-baseline justify-between gap-3">
                     <span className={`font-mono text-[11px] tracking-[0.16em] uppercase ${active ? "text-[#22d3ee]" : "text-muted"}`}>
                       {String(itemIndex + 1).padStart(2, "0")} · {item.tag}
                     </span>
                   </span>
-                  <span className="mt-1.5 block font-display text-[22px] tracking-[-0.03em]">{item.title}</span>
+                  <span className="relative mt-1.5 block font-display text-[22px] font-semibold tracking-[-0.03em]">{item.title}</span>
                   {active && playing && (
                     <span
                       key={item.slug}
@@ -107,16 +121,25 @@ export function Showcase() {
               );
             })}
           </div>
+            <Link href="/work" className="btn btn-ghost hidden w-full !justify-between !px-5 !py-3.5 lg:inline-flex">
+              See all work
+              <ArrowUpRight className="size-4" />
+            </Link>
+          </div>
 
           <div
             ref={stageRef}
-            className="relative overflow-hidden rounded-[28px] border border-white/10 bg-[#070b1a]"
+            className="border-glow relative overflow-hidden rounded-[32px] border border-white/10 bg-[#070b1a] shadow-[0_40px_100px_-40px_rgba(0,0,0,0.8)]"
             style={{ perspective: "1400px" }}
             onMouseMove={tilt}
           >
             <div
-              className="pointer-events-none absolute -top-24 -left-16 size-72 rounded-full blur-3xl transition-colors duration-700"
-              style={{ background: project.glow, opacity: 0.35 }}
+              className="pointer-events-none absolute -top-24 -left-16 size-96 rounded-full blur-3xl transition-colors duration-700"
+              style={{ background: project.glow, opacity: 0.4 }}
+            />
+            <div
+              className="pointer-events-none absolute -right-24 -bottom-32 size-80 rounded-full blur-3xl transition-colors duration-700"
+              style={{ background: project.glow, opacity: 0.18 }}
             />
             <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.04)_1px,transparent_1px)] bg-[size:48px_48px] opacity-40" />
 
@@ -134,7 +157,8 @@ export function Showcase() {
                   <span className="size-2.5 rounded-full bg-white/20" />
                   <span className="size-2.5 rounded-full bg-white/15" />
                   <span className="size-2.5 rounded-full bg-white/10" />
-                  <span className="mx-auto truncate rounded-full bg-white/10 px-3 py-1 font-mono text-[10px] tracking-[0.14em] text-[#8aa0c8] uppercase">
+                  <span className="mx-auto flex max-w-[60%] items-center gap-2 truncate rounded-lg border border-white/8 bg-white/[0.06] px-3 py-1 font-mono text-[10.5px] text-[#8aa0c8]">
+                    <Lock className="size-3 shrink-0 text-emerald-300/80" />
                     {project.title}
                   </span>
                 </div>
@@ -177,18 +201,19 @@ export function Showcase() {
               </div>
 
               <div className="relative z-30 mt-4 flex flex-wrap items-end justify-between gap-3">
-                <div className="relative min-h-16 flex-1">
+                <div className="relative min-h-24 flex-1">
                   <AnimatePresence initial={false}>
-                    <motion.p
+                    <motion.div
                       key={project.slug}
                       initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.4, ease }}
-                      className="absolute inset-x-0 top-0 max-w-md text-sm leading-relaxed text-[#c5d4ee]"
+                      className="absolute inset-x-0 top-0"
                     >
-                      {project.summary}
-                    </motion.p>
+                      <p className="font-display text-2xl font-bold tracking-[-0.04em] text-white">{project.title}</p>
+                      <p className="mt-1 max-w-md text-sm leading-relaxed text-[#c5d4ee]">{project.summary}</p>
+                    </motion.div>
                   </AnimatePresence>
                 </div>
               </div>

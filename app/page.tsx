@@ -17,8 +17,8 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      <CommandCenter />
       <Marquee />
+      <CommandCenter />
       <Systems />
       <Lattice />
       <Services />

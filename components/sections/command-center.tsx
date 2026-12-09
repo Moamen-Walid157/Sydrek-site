@@ -56,15 +56,18 @@ export function CommandCenter() {
       <SectionHeading
         index="01 · Dashboards"
         title="The control room, in glass."
-        text="The kind of advanced dashboard we build: health, revenue, the threshold you scale to, and the people who can change it."
+        accent="in glass."
+        text="The kind of advanced dashboard we build: health, revenue, the threshold you scale to, and the people who can change it. Go ahead — it all works."
       />
 
+      <div className="relative">
+      <div aria-hidden className="pointer-events-none absolute -inset-x-10 -top-16 bottom-0 bg-[radial-gradient(60%_50%_at_50%_30%,rgba(37,99,255,0.28),transparent_70%)] blur-2xl" />
       <motion.div
-        initial={{ opacity: 0, y: 32 }}
-        whileInView={{ opacity: 1, y: 0 }}
+        initial={{ opacity: 0, y: 48, scale: 0.97 }}
+        whileInView={{ opacity: 1, y: 0, scale: 1 }}
         viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-        transition={{ duration: 0.9, ease }}
-        className="glass rounded-[28px] p-3 md:p-4"
+        transition={{ duration: 1, ease }}
+        className="glass border-glow relative rounded-[32px] p-3 md:p-4"
       >
         <div className="grid gap-3 lg:grid-cols-12">
           <article className="glass-strong relative overflow-hidden rounded-[22px] p-5 lg:col-span-4">
@@ -263,6 +266,7 @@ export function CommandCenter() {
           </div>
         </div>
       </motion.div>
+      </div>
 
       <Dialog.Root open={open} onOpenChange={lock}>
         <Dialog.Portal>

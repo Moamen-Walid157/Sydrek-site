@@ -1,114 +1,93 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import useEmblaCarousel from "embla-carousel-react";
-import Autoplay from "embla-carousel-autoplay";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Files,
-  Globe,
-  GraduationCap,
-  LayoutDashboard,
-  PanelsTopLeft,
-  Plus,
-  Search,
-  Smartphone,
-  Sparkles,
-  Users,
-  Workflow,
-} from "lucide-react";
+import Link from "next/link";
+import { motion } from "motion/react";
+import { ArrowUpRight } from "lucide-react";
 import { services } from "@/lib/content";
+import { serviceIcons } from "@/lib/icons";
+import { cn, ease } from "@/lib/utils";
 import { SectionHeading } from "@/components/section-heading";
+import { SpotCard } from "@/components/spot-card";
 
-const icons = {
-  globe: Globe,
-  panels: PanelsTopLeft,
-  users: Users,
-  workflow: Workflow,
-  dashboard: LayoutDashboard,
-  search: Search,
-  spark: Sparkles,
-  learn: GraduationCap,
-  files: Files,
-  phone: Smartphone,
-  more: Plus,
-} as const;
+const wide = new Set([0, 5, 7, 9, 10]);
 
 export function Services() {
-  const [emblaRef, emblaApi] = useEmblaCarousel({ align: "start", loop: true, dragFree: false }, [
-    Autoplay({ delay: 3800, stopOnInteraction: false, stopOnMouseEnter: true }),
-  ]);
-  const [progress, setProgress] = useState(0);
-  const [selected, setSelected] = useState(0);
-
-  const onScroll = useCallback(() => {
-    if (!emblaApi) return;
-    setProgress(emblaApi.scrollProgress());
-    setSelected(emblaApi.selectedScrollSnap());
-  }, [emblaApi]);
-
-  useEffect(() => {
-    if (!emblaApi) return;
-    onScroll();
-    emblaApi.on("scroll", onScroll);
-    emblaApi.on("select", onScroll);
-    return () => {
-      emblaApi.off("scroll", onScroll);
-      emblaApi.off("select", onScroll);
-    };
-  }, [emblaApi, onScroll]);
-
   return (
-    <section id="services" className="py-20 md:py-28">
-      <div className="shell">
-        <SectionHeading
-          index="03 · Services"
-          title="Eleven on the rail."
-          text="Websites, systems, search, learning, and mobile. Drag the rail, or let it move — fifty more sit behind the last card."
-        />
-      </div>
-      <div className="shell">
-        <div className="mb-5 flex items-center justify-between gap-4">
-          <p className="font-mono text-[11px] tracking-[0.16em] text-muted uppercase">
-            {String(selected + 1).padStart(2, "0")} / {String(services.length).padStart(2, "0")}
-          </p>
-          <div className="flex gap-2">
-            <button type="button" className="grid size-10 place-items-center rounded-full border border-line" aria-label="Previous service" onClick={() => emblaApi?.scrollPrev()}>
-              <ArrowLeft size={16} />
-            </button>
-            <button type="button" className="grid size-10 place-items-center rounded-full border border-line" aria-label="Next service" onClick={() => emblaApi?.scrollNext()}>
-              <ArrowRight size={16} />
-            </button>
-          </div>
-        </div>
-      </div>
-      <div className="overflow-hidden pl-[max(1rem,calc((100%-1180px)/2))]" ref={emblaRef} data-cursor>
-        <div className="flex touch-pan-y gap-4">
-          {services.map((service) => {
-            const Icon = icons[service.icon];
-            return (
-              <article
-                key={service.title}
-                className="glass min-h-[320px] shrink-0 basis-[84%] rounded-[24px] p-6 transition-transform duration-500 hover:-translate-y-1 sm:basis-[48%] xl:basis-[32%]"
+    <section id="services" className="shell py-20 md:py-28">
+      <SectionHeading
+        index="03 · Services"
+        title="Eleven systems. One studio."
+        accent="One studio."
+        text="Websites, systems, search, learning, and mobile — designed and built by the same team. Fifty more sit behind the last card."
+      />
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {services.map((service, index) => {
+          const Icon = serviceIcons[service.icon];
+          const big = wide.has(index);
+          const last = index === services.length - 1;
+          return (
+            <motion.div
+              key={service.title}
+              initial={{ opacity: 0, y: 28 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "0px 0px -8% 0px" }}
+              transition={{ duration: 0.7, ease, delay: (index % 4) * 0.07 }}
+              className={cn(big && "lg:col-span-2", last && "sm:col-span-2")}
+            >
+              <SpotCard
+                className={cn(
+                  "group flex h-full min-h-[250px] flex-col overflow-hidden rounded-[26px] p-6 md:p-7",
+                  last
+                    ? "border border-transparent bg-[linear-gradient(135deg,#2563ff,#1d4ed8_40%,#0891b2)] text-white shadow-[0_30px_60px_-30px_rgba(37,99,255,0.9)]"
+                    : "glass",
+                )}
               >
-                <div className="flex items-center justify-between">
-                  <span className="grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-[#2563ff]/20 to-[#22d3ee]/20 text-[#2563ff] dark:text-[#22d3ee]">
-                    <Icon size={22} strokeWidth={1.5} />
+                {big && (
+                  <Icon
+                    aria-hidden
+                    strokeWidth={0.6}
+                    className={cn(
+                      "pointer-events-none absolute -right-6 -bottom-8 size-52 transition-transform duration-700 group-hover:scale-110 group-hover:-rotate-6",
+                      last ? "text-white/20" : "text-[#2563ff]/12 dark:text-[#22d3ee]/10",
+                    )}
+                  />
+                )}
+                <div className="relative flex items-center justify-between">
+                  <span
+                    className={cn(
+                      "grid size-12 place-items-center rounded-2xl transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:rotate-[-6deg]",
+                      last
+                        ? "bg-white/15 text-white"
+                        : "bg-[linear-gradient(135deg,rgba(37,99,255,0.16),rgba(34,211,238,0.16))] text-[#2563ff] ring-1 ring-[#2563ff]/20 dark:text-[#22d3ee] dark:ring-[#22d3ee]/20",
+                    )}
+                  >
+                    <Icon size={22} strokeWidth={1.6} />
                   </span>
-                  <span className="font-mono text-[11px] tracking-[0.16em] text-muted">{service.index}</span>
+                  <span className={cn("font-mono text-[11px] tracking-[0.16em]", last ? "text-white/70" : "text-muted")}>{service.index}</span>
                 </div>
-                <h3 className="mt-10 font-display text-3xl tracking-[-0.03em]">{service.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted">{service.text}</p>
-              </article>
-            );
-          })}
-        </div>
-      </div>
-      <div className="shell mt-6">
-        <div className="h-1 overflow-hidden rounded-full bg-black/10 dark:bg-white/10">
-          <div className="h-full rounded-full bg-gradient-to-r from-[#2563ff] to-[#22d3ee]" style={{ width: `${Math.max(8, Math.min(100, progress * 100))}%` }} />
-        </div>
+                <div className={cn("relative mt-auto pt-10", big && "max-w-sm")}>
+                  <h3 className="font-display text-[26px] font-bold tracking-[-0.035em] md:text-[28px]">{service.title}</h3>
+                  <p className={cn("mt-2.5 text-sm leading-relaxed", last ? "text-white/80" : "text-muted")}>{service.text}</p>
+                  {last ? (
+                    <Link href="/contact" className="btn mt-6 bg-white !text-[#0b1a4a] hover:bg-white/90">
+                      Ask about yours
+                      <ArrowUpRight className="size-4" />
+                    </Link>
+                  ) : (
+                    <Link
+                      href="/contact"
+                      className="mt-5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#2563ff] transition-all duration-300 group-hover:translate-x-1 md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100 dark:text-[#22d3ee]"
+                    >
+                      Start a brief
+                      <ArrowUpRight className="size-3.5" />
+                    </Link>
+                  )}
+                </div>
+              </SpotCard>
+            </motion.div>
+          );
+        })}
       </div>
     </section>
   );

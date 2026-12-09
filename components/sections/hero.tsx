@@ -1,222 +1,296 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { ArrowUpRight } from "lucide-react";
+import {
+  AnimatePresence,
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+  type MotionValue,
+  type Variants,
+} from "motion/react";
+import { ArrowRight, ArrowUpRight, GitBranch, Rocket, ShieldCheck, Zap, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { systems } from "@/lib/content";
+import { HeroConsole } from "@/components/hero/console";
+import { Starfield } from "@/components/hero/starfield";
 import { cn, ease } from "@/lib/utils";
 
-const stages = [
-  { id: "sites", label: "Sites", match: ["websites", "landing", "cms", "seo"] },
-  { id: "crm", label: "CRM", match: ["crm"] },
-  { id: "ops", label: "Ops", match: ["erp", "lms", "dashboards", "ai"] },
-  { id: "apps", label: "Apps", match: ["mobile", "more"] },
-] as const;
+const words = ["websites", "CRMs", "ERPs", "dashboards", "AI agents", "mobile apps"];
 
 const specs = [
-  { k: "11", v: "Named systems" },
-  { k: "50+", v: "Beside the core" },
-  { k: "Web", v: "Through to the app" },
+  { k: "11", v: "core systems" },
+  { k: "50+", v: "builds beside them" },
+  { k: "1", v: "studio, web to app" },
 ];
+
+const chips: { icon: LucideIcon; title: string; meta: string; className: string; depth: number; delay: number }[] = [
+  { icon: Rocket, title: "Deployed v2.14", meta: "eu-west-1 · 240ms", className: "-left-44 top-[18%]", depth: 26, delay: 1.1 },
+  { icon: GitBranch, title: "Lead → CRM", meta: "synced in 0.4s", className: "-left-48 top-[62%]", depth: 40, delay: 1.3 },
+  { icon: Zap, title: "Lighthouse 100", meta: "performance · SEO", className: "-right-44 top-[28%]", depth: 34, delay: 1.2 },
+  { icon: ShieldCheck, title: "Roles & audit", meta: "every action logged", className: "-right-48 top-[70%]", depth: 22, delay: 1.4 },
+];
+
+const rise: Variants = {
+  hidden: { opacity: 0, y: 28, filter: "blur(10px)" },
+  show: (delay: number = 0) => ({ opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 1, ease, delay } }),
+};
+
+function useBootDone() {
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    const finished = () => {
+      const boot = document.getElementById("boot");
+      return !boot || boot.classList.contains("is-leave");
+    };
+    const observer = new MutationObserver(() => {
+      if (!finished()) return;
+      setDone(true);
+      observer.disconnect();
+    });
+    const frame = requestAnimationFrame(() => {
+      if (finished()) setDone(true);
+      else observer.observe(document.body, { attributes: true, attributeFilter: ["class"], childList: true, subtree: true });
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, []);
+  return done;
+}
 
 export function Hero() {
   const reduce = useReducedMotion();
-  const [index, setIndex] = useState(0);
-  const [pinned, setPinned] = useState(false);
-  const [paused, setPaused] = useState(false);
-  const current = systems[index] ?? systems[0];
-  const stageId = stages.find((stage) => (stage.match as readonly string[]).includes(current.id))?.id;
-
-  useEffect(() => {
-    if (reduce || pinned || paused) return;
-    const timer = window.setInterval(() => {
-      setIndex((value) => (value + 1) % systems.length);
-    }, 3200);
-    return () => window.clearInterval(timer);
-  }, [paused, pinned, reduce]);
-
+  const ready = useBootDone();
   const sectionRef = useRef<HTMLElement>(null);
-  const listRef = useRef<HTMLDivElement>(null);
+  const sizerRef = useRef<HTMLSpanElement>(null);
+  const [wordIndex, setWordIndex] = useState(0);
+  const [widths, setWidths] = useState<number[]>([]);
+
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], ["0%", "16%"]);
+  const tilt = useTransform(scrollYProgress, [0, 0.4], [26, 0]);
+  const lift = useTransform(scrollYProgress, [0, 0.4], [0.92, 1]);
+  const copyY = useTransform(scrollYProgress, [0, 0.5], ["0%", "-18%"]);
+  const copyFade = useTransform(scrollYProgress, [0, 0.35], [1, 0]);
+
+  const pointerX = useMotionValue(0.5);
+  const pointerY = useMotionValue(0.3);
+  const smoothX = useSpring(pointerX, { stiffness: 60, damping: 20 });
+  const smoothY = useSpring(pointerY, { stiffness: 60, damping: 20 });
+  const spotX = useTransform(smoothX, (value) => `${value * 100}%`);
+  const spotY = useTransform(smoothY, (value) => `${value * 100}%`);
+  const spotlight = useMotionTemplate`radial-gradient(520px circle at ${spotX} ${spotY}, rgba(56,132,255,0.16), transparent 70%)`;
 
   useEffect(() => {
-    const list = listRef.current;
-    const item = document.getElementById(`hero-system-${current.id}`);
-    if (!list || !item) return;
-    const delta = item.getBoundingClientRect().top - list.getBoundingClientRect().top - list.clientHeight / 2 + item.clientHeight / 2;
-    list.scrollTo({ top: list.scrollTop + delta, behavior: reduce ? "auto" : "smooth" });
-  }, [current.id, reduce]);
+    if (!ready || reduce) return;
+    const timer = window.setInterval(() => setWordIndex((value) => (value + 1) % words.length), 2600);
+    return () => window.clearInterval(timer);
+  }, [ready, reduce]);
+
+  useEffect(() => {
+    const sizer = sizerRef.current;
+    if (!sizer) return;
+    const observer = new ResizeObserver(() => {
+      setWidths(Array.from(sizer.children, (child) => (child as HTMLElement).offsetWidth));
+    });
+    observer.observe(sizer);
+    return () => observer.disconnect();
+  }, []);
+
+  const state = ready ? "show" : "hidden";
+  const word = words[wordIndex];
 
   return (
-    <section id="top" ref={sectionRef} className="relative isolate min-h-[100svh] overflow-hidden bg-[#070b1a] text-white">
-      <motion.div style={reduce ? undefined : { y }} className="absolute inset-0 scale-110">
-        <Image
-          src="/images/cover.jpg"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-[72%_center]"
-        />
-      </motion.div>
-      <div className="absolute inset-0 bg-[linear-gradient(90deg,#070b1a_0%,#070b1a_34%,rgba(7,11,26,0.82)_58%,rgba(7,11,26,0.42)_100%)]" />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#070b1a] via-transparent to-[#070b1a]/70" />
-      <div
-        className="pointer-events-none absolute inset-0 opacity-50"
-        style={{
-          backgroundImage:
-            "linear-gradient(rgba(138,148,184,0.14) 1px, transparent 1px), linear-gradient(90deg, rgba(138,148,184,0.14) 1px, transparent 1px)",
-          backgroundSize: "72px 72px",
-          maskImage: "radial-gradient(ellipse at 70% 45%, black 10%, transparent 72%)",
-        }}
-      />
+    <section
+      id="top"
+      ref={sectionRef}
+      className="relative isolate overflow-hidden bg-[#040714] text-white [mask-image:linear-gradient(to_bottom,black_82%,transparent)]"
+      onPointerMove={(event) => {
+        if (reduce || event.pointerType !== "mouse") return;
+        const box = event.currentTarget.getBoundingClientRect();
+        pointerX.set((event.clientX - box.left) / box.width);
+        pointerY.set((event.clientY - box.top) / box.height);
+      }}
+    >
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        <div className="absolute inset-0 bg-[radial-gradient(90%_60%_at_50%_0%,#0b1640_0%,#040714_60%)]" />
+        <Starfield className="absolute inset-0 size-full opacity-80" />
+        <div className="hero-ceiling" />
+        <div className="hero-aurora hero-aurora-a" />
+        <div className="hero-aurora hero-aurora-b" />
+        <motion.div className="absolute inset-0" style={{ background: spotlight }} />
+      </div>
 
-      <div className="shell relative flex min-h-[100svh] flex-col pt-28 pb-8 md:pt-32">
-        <div className="flex items-center justify-between gap-4 border-b border-white/12 pb-4 font-mono text-[11px] tracking-[0.16em] text-[#9aabc9] uppercase">
-          <span>01 / Arrival</span>
-          <span className="hidden md:inline">Websites · CRM · ERP · Dashboards · Apps</span>
-          <span className="inline-flex items-center gap-2 text-[#d7e4ff]">
-            <span className="relative flex size-1.5">
-              {reduce ? null : <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#22d3ee] opacity-70" />}
-              <span className="relative size-1.5 rounded-full bg-[#22d3ee]" />
+      <motion.div style={reduce ? undefined : { y: copyY, opacity: copyFade }} className="shell relative z-10 pt-32 text-center md:pt-40">
+        <motion.div variants={rise} initial="hidden" animate={state} custom={0} className="flex justify-center">
+          <Link href="/#systems" className="hero-badge group">
+            <span className="rounded-full bg-[linear-gradient(135deg,#2563ff,#22d3ee)] px-2 py-0.5 text-[10px] font-bold tracking-[0.12em] text-white uppercase">
+              New
             </span>
-            Studio live
-          </span>
-        </div>
+            <span className="text-[13px] text-[#c9d6f5]">AI-native software studio</span>
+            <ArrowRight className="size-3.5 text-[#7dd3fc] transition-transform group-hover:translate-x-0.5" />
+          </Link>
+        </motion.div>
 
-        <div className="grid flex-1 items-center gap-8 py-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(320px,0.95fr)] lg:gap-12 lg:py-10">
-          <div>
-            <p className="font-mono text-[11px] tracking-[0.18em] text-[#22d3ee] uppercase">Quantum Core · Software solutions</p>
-            <h1 className="mt-4 max-w-[12ch] font-display text-[clamp(52px,7.4vw,92px)] leading-[0.88] font-bold tracking-[-0.05em] text-[#e6f0ff]">
-              Engineered
-              <br />
-              as a{" "}
-              <span className="bg-gradient-to-r from-[#e6f0ff] via-[#7dd3fc] to-[#22d3ee] bg-clip-text text-transparent">
-                system.
-              </span>
-            </h1>
-            <p className="mt-5 max-w-md text-base leading-relaxed text-[#b7c3e0] md:text-lg">
-              Websites, landing pages, CRMs, ERPs, dashboards, and mobile apps. SEO, AI, and more than fifty systems beside them — drawn before they are built.
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/contact" className="btn btn-primary">
-                Start a project
-                <ArrowUpRight className="size-4" />
-              </Link>
-              <Link href="/#services" className="btn btn-ghost !border-white/20 !bg-white/5 !text-white">
-                See the services
-              </Link>
-            </div>
-
-            <div className="mt-8 max-w-lg">
-              <div className="mb-3 flex items-center justify-between font-mono text-[10px] tracking-[0.16em] text-[#8ea0c4] uppercase">
-                <span>Stack path</span>
-                <span>{stages.find((stage) => stage.id === stageId)?.label}</span>
-              </div>
-              <div className="grid grid-cols-4 gap-2">
-                {stages.map((stage, stageIndex) => {
-                  const on = stage.id === stageId;
-                  return (
-                    <div key={stage.id} className="relative">
-                      {stageIndex > 0 && <span className={cn("absolute top-[7px] -left-2 h-px w-2", on ? "bg-[#22d3ee]" : "bg-white/20")} />}
-                      <span className={cn("mb-2 block h-1.5 rounded-full", on ? "hero-trace" : "bg-white/12")} />
-                      <p className={cn("font-mono text-[10px] tracking-[0.12em] uppercase sm:text-[11px]", on ? "text-white" : "text-[#8ea0c4]")}>
-                        {stage.label}
-                      </p>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          <div
-            className="relative overflow-hidden rounded-[28px] border border-white/15 bg-[#070b1a]/55 shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_30px_80px_-36px_rgba(0,0,0,0.8)] backdrop-blur-2xl"
-            onMouseEnter={() => setPaused(true)}
-            onMouseLeave={() => setPaused(false)}
-            onFocus={() => setPaused(true)}
-            onBlur={(event) => {
-              if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false);
-            }}
-          >
-            <span className="pointer-events-none absolute top-3 left-3 size-4 border-t border-l border-[#22d3ee]/80" />
-            <span className="pointer-events-none absolute top-3 right-3 size-4 border-t border-r border-[#22d3ee]/80" />
-            <span className="pointer-events-none absolute bottom-3 left-3 size-4 border-b border-l border-[#22d3ee]/80" />
-            <span className="pointer-events-none absolute right-3 bottom-3 size-4 border-r border-b border-[#22d3ee]/80" />
-
-            <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
-              <div>
-                <p className="font-mono text-[10px] tracking-[0.18em] text-[#8ea0c4] uppercase">Sydrek / Index</p>
-                <p className="mt-1 font-display text-lg tracking-[-0.03em]">Operating catalogue</p>
-              </div>
-              <p className="rounded-full border border-white/15 px-3 py-1 font-mono text-[10px] tracking-[0.14em] text-[#c9d6f5] uppercase">
-                {String(index + 1).padStart(2, "0")} / {String(systems.length).padStart(2, "0")}
-              </p>
-            </div>
-
-            <div ref={listRef} className="relative max-h-[280px] overflow-y-auto px-2 py-2" role="tablist" aria-label="Software catalogue">
-              {systems.map((system, systemIndex) => {
-                const selected = systemIndex === index;
-                return (
-                  <button
-                    key={system.id}
-                    id={`hero-system-${system.id}`}
-                    type="button"
-                    role="tab"
-                    aria-selected={selected}
-                    aria-controls="hero-system-detail"
-                    onClick={() => {
-                      setIndex(systemIndex);
-                      setPinned(true);
-                    }}
-                    className={cn(
-                      "grid w-full grid-cols-[2.4rem_1fr_auto] items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors",
-                      selected ? "bg-white/10 text-white" : "text-[#b7c3e0] hover:bg-white/5 hover:text-white",
-                    )}
+        <h1 className="mx-auto mt-7 max-w-[16ch] font-display text-[clamp(42px,7.2vw,96px)] leading-[0.95] font-bold tracking-[-0.055em] sm:max-w-none">
+          <span className="sr-only">Engineering websites, CRMs, ERPs, dashboards, AI agents and mobile apps as one system.</span>
+          <motion.span aria-hidden variants={rise} initial="hidden" animate={state} custom={0.12} className="block">
+            <span className="hero-title-white">Engineering</span>
+            <br className="sm:hidden" />{" "}
+            <span className="relative inline-block align-top">
+              <motion.span
+                className="inline-flex justify-center sm:justify-start"
+                animate={widths[wordIndex] ? { width: widths[wordIndex] } : undefined}
+                transition={{ duration: 0.6, ease }}
+              >
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.span
+                    key={word}
+                    className="hero-title-gradient inline-block pr-[0.04em] pb-[0.08em] whitespace-nowrap"
+                    initial={{ opacity: 0, y: "45%", filter: "blur(12px)" }}
+                    animate={{ opacity: 1, y: "0%", filter: "blur(0px)" }}
+                    exit={{ opacity: 0, y: "-45%", filter: "blur(12px)" }}
+                    transition={{ duration: 0.55, ease }}
                   >
-                    <span className={cn("font-mono text-[11px]", selected ? "text-[#22d3ee]" : "text-[#6e7f9e]")}>{system.index}</span>
-                    <span className="truncate font-display text-[15px] tracking-[-0.02em]">{system.title}</span>
-                    <span className={cn("size-1.5 rounded-full", selected ? "bg-[#22d3ee] shadow-[0_0_10px_#22d3ee]" : "bg-white/20")} />
-                  </button>
-                );
-              })}
-            </div>
+                    {word}
+                  </motion.span>
+                </AnimatePresence>
+              </motion.span>
+              <span ref={sizerRef} className="pointer-events-none invisible absolute top-0 left-0 flex flex-col">
+                {words.map((item) => (
+                  <span key={item} className="w-fit pr-[0.04em] whitespace-nowrap">
+                    {item}
+                  </span>
+                ))}
+              </span>
+            </span>
+          </motion.span>
+          <motion.span aria-hidden variants={rise} initial="hidden" animate={state} custom={0.24} className="hero-title-white block">
+            as one system.
+          </motion.span>
+        </h1>
 
-            <div id="hero-system-detail" role="tabpanel" className="border-t border-white/10 px-5 py-4">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={current.id}
-                  initial={reduce ? false : { opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={reduce ? undefined : { opacity: 0, y: -6 }}
-                  transition={{ duration: 0.28, ease }}
-                >
-                  <p className="font-mono text-[10px] tracking-[0.16em] text-[#22d3ee] uppercase">
-                    {current.index} · {current.signal}
-                  </p>
-                  <p className="mt-2 text-sm leading-relaxed text-[#c5d2ea]">{current.lead}</p>
-                  <Link href="/#systems" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-white">
-                    Open this system
-                    <ArrowUpRight className="size-3.5" />
-                  </Link>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          </div>
+        <motion.p
+          variants={rise}
+          initial="hidden"
+          animate={state}
+          custom={0.38}
+          className="mx-auto mt-6 max-w-[620px] text-[15px] leading-relaxed text-[#a9b8da] md:text-lg"
+        >
+          Websites, CRMs, ERPs, dashboards, AI and mobile apps — designed, built, and wired together by one studio. Plus fifty more systems beside them.
+        </motion.p>
+
+        <motion.div variants={rise} initial="hidden" animate={state} custom={0.5} className="mt-9 flex flex-wrap justify-center gap-3">
+          <Link href="/contact" className="btn btn-primary hero-cta !px-6 !py-3.5 !text-[15px]">
+            Start a project
+            <ArrowUpRight className="size-4" />
+          </Link>
+          <Link
+            href="/#systems"
+            className="btn !rounded-xl !border !border-white/15 !bg-white/[0.04] !px-6 !py-3.5 !text-[15px] text-white backdrop-blur-md hover:!bg-white/[0.08]"
+          >
+            Explore the systems
+          </Link>
+        </motion.div>
+
+        <motion.ul
+          variants={rise}
+          initial="hidden"
+          animate={state}
+          custom={0.62}
+          className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-mono text-[11px] tracking-[0.14em] text-[#7f90b5] uppercase"
+        >
+          {specs.map((spec, specIndex) => (
+            <li key={spec.v} className="flex items-center gap-6">
+              {specIndex > 0 && <span className="hidden size-1 rounded-full bg-[#22d3ee]/60 sm:block" />}
+              <span>
+                <span className="font-display text-[15px] font-bold tracking-[-0.02em] text-white normal-case">{spec.k}</span> {spec.v}
+              </span>
+            </li>
+          ))}
+        </motion.ul>
+      </motion.div>
+
+      <div className="relative mt-16 md:mt-24">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10">
+          <div className="hero-horizon" />
+          <div className="hero-arc" />
+          <div className="hero-floor" />
+          {[18, 31, 69, 82].map((left, beamIndex) => (
+            <span key={left} className="hero-beam" style={{ left: `${left}%`, animationDelay: `${beamIndex * -1.7}s` }} />
+          ))}
         </div>
 
-        <div className="grid grid-cols-3 overflow-hidden rounded-2xl border border-white/12 bg-[#070b1a]/50">
-          {specs.map((spec, specIndex) => (
-            <div key={spec.v} className={cn("px-4 py-4 md:px-6", specIndex > 0 && "border-l border-white/12")}>
-              <p className="font-display text-2xl tracking-[-0.04em] text-white md:text-3xl">{spec.k}</p>
-              <p className="mt-1 text-[11px] text-[#9aabc9] md:text-sm">{spec.v}</p>
-            </div>
-          ))}
+        <div className="shell relative" style={{ perspective: "1600px" }}>
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 140 }}
+            animate={ready ? { opacity: 1, y: 0 } : undefined}
+            transition={{ duration: 1.4, ease, delay: 0.55 }}
+            style={reduce ? undefined : { rotateX: tilt, scale: lift, transformOrigin: "50% 0%" }}
+            className="relative mx-auto max-w-[1000px]"
+          >
+            <HeroConsole active={ready} />
+            {chips.map((chip) => (
+              <Chip key={chip.title} {...chip} ready={ready} reduce={Boolean(reduce)} x={smoothX} y={smoothY} />
+            ))}
+          </motion.div>
         </div>
       </div>
     </section>
+  );
+}
+
+function Chip({
+  icon: Icon,
+  title,
+  meta,
+  className,
+  depth,
+  delay,
+  ready,
+  reduce,
+  x,
+  y,
+}: {
+  icon: LucideIcon;
+  title: string;
+  meta: string;
+  className: string;
+  depth: number;
+  delay: number;
+  ready: boolean;
+  reduce: boolean;
+  x: MotionValue<number>;
+  y: MotionValue<number>;
+}) {
+  const shiftX = useTransform(x, [0, 1], [depth, -depth]);
+  const shiftY = useTransform(y, [0, 1], [depth * 0.6, -depth * 0.6]);
+  return (
+    <motion.div
+      aria-hidden
+      style={reduce ? undefined : { x: shiftX, y: shiftY }}
+      className={cn("absolute z-20 hidden min-[1400px]:block", className)}
+    >
+      <motion.div
+        initial={reduce ? false : { opacity: 0, scale: 0.8, filter: "blur(8px)" }}
+        animate={ready ? { opacity: 1, scale: 1, filter: "blur(0px)" } : undefined}
+        transition={{ duration: 0.8, ease, delay }}
+      >
+        <div className="hero-chip" style={{ animationDelay: `${-depth / 10}s` }}>
+          <span className="grid size-8 place-items-center rounded-lg bg-[linear-gradient(135deg,rgba(37,99,255,0.35),rgba(34,211,238,0.2))] text-[#7dd3fc]">
+            <Icon className="size-4" />
+          </span>
+          <span className="text-left">
+            <span className="block text-[13px] font-semibold text-white">{title}</span>
+            <span className="block font-mono text-[10.5px] text-[#8ea0c4]">{meta}</span>
+          </span>
+          <span className="ml-1 size-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+        </div>
+      </motion.div>
+    </motion.div>
   );
 }
