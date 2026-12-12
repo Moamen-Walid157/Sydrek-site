@@ -103,13 +103,19 @@ export function Footer() {
       <div className="relative border-t border-white/10 bg-[#040714]/70 backdrop-blur-sm">
         <div className="shell flex flex-wrap items-center justify-between gap-3 py-5 font-mono text-[11px] tracking-[0.08em] text-[#7586aa] uppercase">
           <span>© {new Date().getFullYear()} Sydrek</span>
-          <span className="flex items-center gap-5">
-            <a href="/brand-lab/index.html" className="transition-colors hover:text-white">
-              Brand lab
-            </a>
+          <span className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link href="/terms" className="transition-colors hover:text-white">
+              Terms
+            </Link>
+            <Link href="/refunds" className="transition-colors hover:text-white">
+              Exchange &amp; refund
+            </Link>
             <Link href="/contact" className="transition-colors hover:text-white">
               Contact
             </Link>
+            <a href="/brand-lab/index.html" className="transition-colors hover:text-white">
+              Brand lab
+            </a>
             <a
               href="#top"
               aria-label="Back to top"
