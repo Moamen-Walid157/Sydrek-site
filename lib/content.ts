@@ -462,7 +462,7 @@ export const faqs = [
   },
   {
     q: "Where does the team sit?",
-    a: "Remote-first. Reviews and decisions happen in the open, overlapping your hours for the calls that should not wait.",
+    a: "Cairo, Egypt — remote-first from there. Reviews and decisions happen in the open, overlapping your hours for the calls that should not wait.",
   },
   {
     q: "What do we leave with?",

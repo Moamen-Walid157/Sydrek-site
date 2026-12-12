@@ -125,12 +125,19 @@ const jsonLd = {
   description: site.description,
   email: site.email,
   telephone: "+201092322282",
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Cairo",
+    addressCountry: "EG",
+  },
   sameAs: [socials.facebook, socials.instagram, socials.whatsapp],
   contactPoint: {
     "@type": "ContactPoint",
+    email: site.email,
     telephone: "+201092322282",
     contactType: "sales",
     availableLanguage: ["en", "ar"],
+    areaServed: "EG",
   },
 };
 

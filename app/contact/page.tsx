@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ContactForm } from "@/components/contact-form";
 import { SocialLinks } from "@/components/social-links";
 import { socials } from "@/lib/content";
+import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -24,6 +25,14 @@ export default function ContactPage() {
           Tell us the website, CRM, ERP, dashboard, or app you need. We reply with a first slice — scope, sequence, and what we would watch on day one.
         </p>
         <dl className="mt-8 grid gap-4 text-sm">
+          <div>
+            <dt className="font-mono text-[11px] tracking-[0.14em] text-muted uppercase">Email</dt>
+            <dd className="mt-1">
+              <a href={`mailto:${site.email}`} className="hover:text-[#2563ff] dark:hover:text-[#22d3ee]">
+                {site.email}
+              </a>
+            </dd>
+          </div>
           <div>
             <dt className="font-mono text-[11px] tracking-[0.14em] text-muted uppercase">Phone</dt>
             <dd className="mt-1">
@@ -51,12 +60,12 @@ export default function ContactPage() {
             </dd>
           </div>
           <div>
-            <dt className="font-mono text-[11px] tracking-[0.14em] text-muted uppercase">First slice</dt>
-            <dd className="mt-1 text-muted">Usually two to six weeks, depending on the product.</dd>
+            <dt className="font-mono text-[11px] tracking-[0.14em] text-muted uppercase">Address</dt>
+            <dd className="mt-1 text-muted">{site.address}</dd>
           </div>
           <div>
-            <dt className="font-mono text-[11px] tracking-[0.14em] text-muted uppercase">Where</dt>
-            <dd className="mt-1 text-muted">Remote-first. We overlap your hours.</dd>
+            <dt className="font-mono text-[11px] tracking-[0.14em] text-muted uppercase">First slice</dt>
+            <dd className="mt-1 text-muted">Usually two to six weeks, depending on the product.</dd>
           </div>
         </dl>
         <SocialLinks className="mt-8" />

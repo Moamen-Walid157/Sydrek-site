@@ -21,6 +21,7 @@ export const site = {
     "mobile apps",
   ],
   email: "info@sydrek.com",
+  address: "Cairo, Egypt",
   ogImage: "/og.jpg",
   ogWidth: 1200,
   ogHeight: 630,

@@ -3,15 +3,17 @@ import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { navLinks, services, socials } from "@/lib/content";
 import { Mark } from "@/components/mark";
 import { SocialLinks } from "@/components/social-links";
+import { site } from "@/lib/site";
 
 const linkClass = "!text-[#a9b8da] transition-colors hover:!text-white";
 
 export function Footer() {
   const contacts = [
-    { href: socials.phone, label: socials.phoneLabel },
-    { href: socials.whatsapp, label: "WhatsApp" },
-    { href: socials.facebook, label: "Facebook" },
-    { href: socials.instagram, label: "Instagram" },
+    { href: `mailto:${site.email}`, label: site.email, external: false },
+    { href: socials.phone, label: socials.phoneLabel, external: true },
+    { href: socials.whatsapp, label: "WhatsApp", external: true },
+    { href: socials.facebook, label: "Facebook", external: true },
+    { href: socials.instagram, label: "Instagram", external: true },
   ];
 
   return (
@@ -74,11 +76,16 @@ export function Footer() {
             <ul className="mt-5 grid gap-2.5 text-sm">
               {contacts.map((item) => (
                 <li key={item.label}>
-                  <a href={item.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                  <a
+                    href={item.href}
+                    {...(item.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    className={linkClass}
+                  >
                     {item.label}
                   </a>
                 </li>
               ))}
+              <li className="!text-[#a9b8da]">{site.address}</li>
               <li>
                 <Link href="/contact" className={linkClass}>
                   Start a project
